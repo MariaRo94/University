@@ -1,23 +1,26 @@
 package org.example.university.entity;
 
-
 import jakarta.persistence.*;
-
-import java.util.Set;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "discipline")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Discipline {
 
-    @Column(name = "id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
-    @Column(name = "name")
+    @Column(name = "name", nullable = false, length = 16)
     private String name;
 
-    @Column(name = "description")
+    @Column(name = "description", length = 100)
     private String description;
 
 }

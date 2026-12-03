@@ -5,3 +5,13 @@ spring:
     compose:
       skip:
         in-tests: false
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+logging:
+  level:
+    root: INFO
+    org.example.university: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

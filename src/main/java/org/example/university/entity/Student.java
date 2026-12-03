@@ -1,20 +1,19 @@
 package org.example.university.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-
-@NoArgsConstructor
-@Getter
 @Entity
 @Table(name = "student")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Student {
 
     @Id
@@ -22,51 +21,40 @@ public class Student {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "name")
+    @Column(name = "name", nullable = false, length = 16)
     private String name;
 
-    @Column(name = "last_name")
+    @Column(name = "last_name", nullable = false, length = 16)
     private String lastName;
 
-    @Column(name = "middle_name")
+    @Column(name = "middle_name", length = 16)
     private String middleName;
 
-    @Column(name = "date_birth")
+    @Column(name = "date_birth", nullable = false)
     private LocalDate dateBirth;
 
-    @Column(name = "gender")
+    @Column(name = "gender", nullable = false, length = 6)
     @Enumerated(EnumType.STRING)
     private Gender gender;
 
-    @Column(name = "group_name")
+    @Column(name = "group_name", nullable = false, length = 16)
     private String groupName;
 
-    @Column(name = "course_number")
+    @Column(name = "course_number", nullable = false, length = 32)
     private Integer courseNumber;
 
-    @Column(name = "phone_number")
+    @Column(name = "phone_number", nullable = false, length = 16)
     private String phoneNumber;
 
-    @Column(name = "email")
+    @Column(name = "email", length = 16)
     private String email;
 
-    @Column(name = "enrollment_date")
+    @Column(name = "enrollment_date", nullable = false)
     private LocalDate enrollmentDate;
 
     @Column(name = "is_active")
     private boolean isActive;
 
-
-    @JoinTable(
-            name = "student_teacher",
-            joinColumns = @JoinColumn(name = "student_id"),
-            inverseJoinColumns = @JoinColumn(name = "teacher_id")
-    )
-    private Set<Teacher> teachers = new HashSet<>();
-
-    public void addTeacher(Teacher teacher) {
-        if (teachers.add(teacher)) {
-            teacher.addStudent(this);
-        }
-    }
+    @OneToMany(mappedBy = "student")
+    private Set<StudentTeacher> studentTeachers = new HashSet<>();
 }
