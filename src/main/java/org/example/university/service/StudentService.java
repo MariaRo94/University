@@ -33,38 +33,6 @@ public class StudentService {
         });
     }
 
-    @Transactional
-    public Student editStudentName(Student student) {
-        var studentToUpd = findStudentById(student.getId());
-        studentToUpd.setName(student.getName());
-        log.info("Updating name of student with id {}", studentToUpd.getId());
-        return studentRepository.save(studentToUpd);
-    }
-
-    @Transactional
-    public Student editStudentPhoneNumber(Student student) {
-        var studentToUpd = findStudentById(student.getId());
-        studentToUpd.setPhoneNumber(student.getPhoneNumber());
-        log.info("Updating phone number of student with id {}", studentToUpd.getId());
-        return studentRepository.save(studentToUpd);
-    }
-
-    @Transactional
-    public Student editStudentEmail(Student student) {
-        var studentToUpd = findStudentById(student.getId());
-        studentToUpd.setEmail(student.getEmail());
-        log.info("Updating email of student with id {}", studentToUpd.getId());
-        return studentRepository.save(studentToUpd);
-    }
-
-    @Transactional
-    public Student editStudentStatus(Student student) {
-        var studentToUpd = findStudentById(student.getId());
-        studentToUpd.setActive(student.isActive());
-        log.info("Updating status of student with id {} to active={}", studentToUpd.getId(), studentToUpd.isActive());
-        return studentRepository.save(studentToUpd);
-    }
-
 
     @Transactional
     public void deleteStudentById(Long studentId) {
@@ -86,9 +54,6 @@ public class StudentService {
         var studentToUpd = findStudentById(student.getId());
         studentToUpd.setName(student.getName());
         studentToUpd.setLastName(student.getLastName());
-        studentToUpd.setMiddleName(student.getMiddleName());
-        studentToUpd.setDateBirth(student.getDateBirth());
-        studentToUpd.setGender(student.getGender());
         studentToUpd.setGroupName(student.getGroupName());
         studentToUpd.setCourseNumber(student.getCourseNumber());
         studentToUpd.setPhoneNumber(student.getPhoneNumber());
