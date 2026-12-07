@@ -30,4 +30,28 @@ public class DisciplineService {
                 });
 
     }
+
+
+    public Discipline addDiscipline(Discipline discipline) {
+        log.debug("Adding discipline {}", discipline);
+        return  disciplineRepository.save(discipline);
+    }
+
+    public  Discipline updateDiscipline(Discipline discipline) {
+        log.debug("Updating discipline {}", discipline);
+        var updatedDisciplne =  getDisciplineById(discipline.getId());
+        updatedDisciplne.setName(discipline.getName());
+        updatedDisciplne.setDescription(discipline.getDescription());
+        return disciplineRepository.save(updatedDisciplne);
+    }
+
+    public void deleteDiscipline(Long disciplineId) {
+        log.debug("Deleting discipline with id {}", disciplineId);
+        if (!disciplineRepository.existsById(disciplineId)) {
+            throw new DisciplineNotFoundException(disciplineId);
+        }
+        else  {
+            disciplineRepository.deleteById(disciplineId);
+        }
+    }
 }

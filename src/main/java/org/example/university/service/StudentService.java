@@ -28,7 +28,7 @@ public class StudentService {
     public Student findStudentById(Long studentId) {
         log.debug("Finding student with id {}", studentId);
         return studentRepository.findById(studentId).orElseThrow(() -> {
-            log.warn("Student with id {} not found", studentId);
+            log.error("Student with id {} not found", studentId);
             return new StudentNotFoundException(studentId);
         });
     }
@@ -37,7 +37,7 @@ public class StudentService {
     @Transactional
     public void deleteStudentById(Long studentId) {
         if (!studentRepository.existsById(studentId)) {
-            log.warn("Cannot delete, student with id {} not found", studentId);
+            log.error("Cannot delete, student with id {} not found", studentId);
             throw new StudentNotFoundException(studentId);
         }
         studentRepository.deleteById(studentId);
@@ -50,7 +50,7 @@ public class StudentService {
     }
 
     @Transactional
-    public Student editStudent(Student student) {
+    public Student editStudent(Student student) { // mapstruct
         var studentToUpd = findStudentById(student.getId());
         studentToUpd.setName(student.getName());
         studentToUpd.setLastName(student.getLastName());

@@ -26,7 +26,6 @@ public class TeacherService {
         return teacherRepository.save(teacher);
     }
 
-
     public Teacher findTeacherById(Long id) {
         log.debug("Fetching teacher with id {}", id);
         return teacherRepository.findById(id).orElseThrow(() -> {
@@ -39,5 +38,15 @@ public class TeacherService {
         var teacherToUpd = findTeacherById(id);
         teacherToUpd.setLastName(entity.getLastName());
         return teacherRepository.save(entity);
+    }
+
+    public  void deleteTeacher(Long teacherId) {
+        log.debug("Deleting teacher with id {}", teacherId);
+        if(!teacherRepository.existsById(teacherId)) {
+            throw  new TeacherNotFoundException(teacherId);
+        }
+        else {
+            teacherRepository.deleteById(teacherId);
+        }
     }
 }
