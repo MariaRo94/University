@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 import org.example.university.entity.Gender;
-import org.example.university.entity.Teacher;
 
 import java.time.LocalDate;
 
@@ -31,25 +30,4 @@ public record TeacherDto(
         Gender gender
 ) {
 
-    public static TeacherDto from(Teacher teacher) {
-        return new TeacherDto(
-                teacher.getId(),
-                teacher.getFirstName(),
-                teacher.getLastName(),
-                teacher.getMiddleName(),
-                teacher.getBirthDate(),
-                teacher.getGender()
-        );
-    }
-
-    public Teacher toEntity(Long id) {
-        var teacher = new Teacher();
-        teacher.setId(id);
-        teacher.setFirstName(firstName);
-        teacher.setLastName(lastName);
-        teacher.setMiddleName(middleName);
-        teacher.setBirthDate(birthDate);
-        teacher.setGender(gender);
-        return teacher;
-    }
 }
