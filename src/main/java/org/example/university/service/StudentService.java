@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.university.entity.Student;
 import org.example.university.exceptions.StudentNotFoundException;
+import org.example.university.kafka.StudentEvent;
+import org.example.university.kafka.StudentEventPublisher;
 import org.example.university.repository.StudentRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -16,11 +18,13 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class StudentService {
     private final StudentRepository studentRepository;
+    private final StudentEventPublisher studentEventPublisher;
 
     @Transactional
     public Student addStudent(Student student) {
         var saved = studentRepository.save(student);
         log.info("Student created with id {}", saved.getId());
+        studentEventPublisher.publish(StudentEvent.of(saved.getId(), StudentEvent.EventType.CREATED));
         return saved;
     }
 
@@ -42,6 +46,7 @@ public class StudentService {
         }
         studentRepository.deleteById(studentId);
         log.info("Student with id {} deleted", studentId);
+        studentEventPublisher.publish(StudentEvent.of(studentId, StudentEvent.EventType.DELETED));
     }
 
     public Page<Student> findAllStudentsByPage(int page, int size) {
@@ -61,6 +66,8 @@ public class StudentService {
         studentToUpd.setEnrollmentDate(student.getEnrollmentDate());
         studentToUpd.setActive(student.isActive());
         log.info("Updating student with id {}", studentToUpd.getId());
-        return studentRepository.save(studentToUpd);
+        var updated = studentRepository.save(studentToUpd);
+        studentEventPublisher.publish(StudentEvent.of(updated.getId(), StudentEvent.EventType.UPDATED));
+        return updated;
     }
 }

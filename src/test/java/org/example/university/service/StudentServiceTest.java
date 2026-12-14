@@ -3,6 +3,8 @@ package org.example.university.service;
 import org.example.university.entity.Gender;
 import org.example.university.entity.Student;
 import org.example.university.exceptions.StudentNotFoundException;
+import org.example.university.kafka.StudentEvent;
+import org.example.university.kafka.StudentEventPublisher;
 import org.example.university.repository.StudentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,6 +21,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -28,6 +31,9 @@ class StudentServiceTest {
 
     @Mock
     private StudentRepository studentRepository;
+
+    @Mock
+    private StudentEventPublisher studentEventPublisher;
 
     @InjectMocks
     private StudentService studentService;
@@ -59,6 +65,8 @@ class StudentServiceTest {
 
         assertThat(result).isSameAs(saved);
         verify(studentRepository).save(student);
+        verify(studentEventPublisher).publish(argThat(event ->
+                event.studentId().equals(1L) && event.eventType() == StudentEvent.EventType.CREATED));
     }
 
     @Test
@@ -87,6 +95,8 @@ class StudentServiceTest {
         studentService.deleteStudentById(1L);
 
         verify(studentRepository).deleteById(1L);
+        verify(studentEventPublisher).publish(argThat(event ->
+                event.studentId().equals(1L) && event.eventType() == StudentEvent.EventType.DELETED));
     }
 
     @Test
@@ -136,6 +146,8 @@ class StudentServiceTest {
         assertThat(result.getEnrollmentDate()).isEqualTo(LocalDate.of(2025, 9, 1));
         assertThat(result.isActive()).isFalse();
         verify(studentRepository).save(stored);
+        verify(studentEventPublisher).publish(argThat(event ->
+                event.studentId().equals(1L) && event.eventType() == StudentEvent.EventType.UPDATED));
     }
 
     @Test
