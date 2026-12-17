@@ -3,6 +3,8 @@ package org.example.university.service;
 import org.example.university.entity.Gender;
 import org.example.university.entity.Teacher;
 import org.example.university.exceptions.TeacherNotFoundException;
+import org.example.university.kafka.TeacherEvent;
+import org.example.university.kafka.TeacherEventPublisher;
 import org.example.university.repository.TeacherRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,6 +22,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,6 +32,9 @@ class TeacherServiceTest {
 
     @Mock
     private TeacherRepository teacherRepository;
+
+    @Mock
+    private TeacherEventPublisher teacherEventPublisher;
 
     @InjectMocks
     private TeacherService teacherService;
@@ -65,6 +71,8 @@ class TeacherServiceTest {
 
         assertThat(result).isSameAs(saved);
         verify(teacherRepository).save(teacher);
+        verify(teacherEventPublisher).publish(argThat(event ->
+                event.teacherId().equals(1L) && event.eventType() == TeacherEvent.EventType.CREATED));
     }
 
     @Test
@@ -119,6 +127,8 @@ class TeacherServiceTest {
         teacherService.deleteTeacher(1L);
 
         verify(teacherRepository).deleteById(1L);
+        verify(teacherEventPublisher).publish(argThat(event ->
+                event.teacherId().equals(1L) && event.eventType() == TeacherEvent.EventType.DELETED));
     }
 
     @Test
@@ -129,5 +139,6 @@ class TeacherServiceTest {
                 .isInstanceOf(TeacherNotFoundException.class);
 
         verify(teacherRepository, never()).deleteById(99L);
+        verify(teacherEventPublisher, never()).publish(any(TeacherEvent.class));
     }
 }

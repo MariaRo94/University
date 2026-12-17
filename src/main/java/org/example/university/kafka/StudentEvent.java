@@ -1,8 +1,10 @@
 package org.example.university.kafka;
 
 import java.time.Instant;
+import java.util.UUID;
 
 public record StudentEvent(
+        UUID eventId,
         Long studentId,
         EventType eventType,
         Instant occurredAt
@@ -15,6 +17,6 @@ public record StudentEvent(
     }
 
     public static StudentEvent of(Long studentId, EventType eventType) {
-        return new StudentEvent(studentId, eventType, Instant.now());
+        return new StudentEvent(UUID.randomUUID(), studentId, eventType, Instant.now());
     }
 }
